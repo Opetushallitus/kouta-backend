@@ -2,7 +2,6 @@ package fi.oph.kouta.domain
 
 import fi.oph.kouta.domain.keyword.Keyword
 import fi.oph.kouta.domain.oid.{KoulutusOid, ToteutusOid}
-import fi.oph.kouta.validation.Validations._
 
 package object toteutusMetadata {
 
