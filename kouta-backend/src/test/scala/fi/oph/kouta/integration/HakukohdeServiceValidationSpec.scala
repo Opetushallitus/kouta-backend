@@ -1623,11 +1623,7 @@ class HakukohdeServiceValidationSpec extends AnyFlatSpec with BeforeAndAfterEach
   }
 
   it should "succeed if koulutuksenAlkamiskausi in the past" in {
-    val alkamiskausi = inPastKoulutuksenAlkamiskausi.copy(
-      koulutuksenAlkamispaivamaara = Some(inPast(1000)),
-      koulutuksenPaattymispaivamaara = Some(inPast(500))
-    )
-    val metadata = Some(maxMetadata.copy(koulutuksenAlkamiskausi = Some(alkamiskausi)))
+    val metadata = Some(maxMetadata.copy(koulutuksenAlkamiskausi = Some(inPastKoulutuksenAlkamiskausi)))
     passesValidation(initMockSeq(max.copy(metadata = metadata)))
   }
 

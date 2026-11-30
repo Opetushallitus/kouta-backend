@@ -464,7 +464,6 @@ object Validations {
     ErrorMessage(msg = s"${ajanjakso.alkaa} - ${ajanjakso.paattyy} on virheellinen", id = "invalidAjanjaksoMsg")
   def pastDateMsg(date: LocalDateTime): ErrorMessage =
     ErrorMessage(msg = s"$date on menneisyydessä", id = "pastDateMsg")
-  def pastDateMsg(date: String): ErrorMessage = ErrorMessage(msg = s"$date on menneisyydessä", id = "pastDateMsg")
   def minmaxMsg(minValue: Any, maxValue: Any): ErrorMessage =
     ErrorMessage(msg = s"$minValue on suurempi kuin $maxValue", id = "minmaxMsg")
   def notYetJulkaistu(field: String, id: Any): ErrorMessage =
