@@ -177,10 +177,12 @@ class SiirtotiedostoSpec extends KoutaIntegrationSpec with SiirtotiedostoFixture
           raporttiItem \ "enrichedData" \ field should equal(apiEnrichedData \ field)
         }
       }
-      // koulutusasteKoodiUrit palautetaan rajapinnassa, mutta sitä ei viedä siirtotiedostoon
-      withClue("koulutusasteKoodiUrit") {
-        apiEnrichedData \ "koulutusasteKoodiUrit" should not equal JNothing
-        raporttiItem \ "enrichedData" \ "koulutusasteKoodiUrit" should equal(JNothing)
+      // YOS-päättelyssä käytetyt koulutusasteKoodiUrit ja YPS-tieto palautetaan rajapinnassa, mutta niitä ei viedä siirtotiedostoon
+      for (field <- Seq("koulutusasteKoodiUrit", "yhdenPaikanSaanto")) {
+        withClue(field) {
+          apiEnrichedData \ field should not equal JNothing
+          raporttiItem \ "enrichedData" \ field should equal(JNothing)
+        }
       }
     }
   }
