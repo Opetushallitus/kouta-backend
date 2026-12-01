@@ -49,7 +49,10 @@ class SiirtotiedostoDAO(
     databaseAccessor.runBlocking(selectToteutus(oid, tilaFilter)).headOption
 
   def getSingleHaku(oid: HakuOid, tilaFilter: TilaFilter): Option[Haku] =
-    databaseAccessor.runBlocking(HakuDAO.selectHaku(oid, tilaFilter))
+    databaseAccessor.runBlocking(for {
+      haku     <- HakuDAO.selectHaku(oid, tilaFilter)
+      hakuajat <- HakuDAO.selectHaunHakuajat(oid)
+    } yield haku.map(_.copy(hakuajat = hakuajat.map(x => Ajanjakso(x.alkaa, x.paattyy)).toList)))
 
   def getSingleKoulutus(oid: KoulutusOid, tilaFilter: TilaFilter): Option[Koulutus] =
     databaseAccessor.runBlocking(KoulutusDAO.selectKoulutus(oid, tilaFilter).as[Koulutus].headOption)
