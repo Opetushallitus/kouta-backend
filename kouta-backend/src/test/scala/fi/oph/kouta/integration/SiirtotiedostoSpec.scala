@@ -1,13 +1,15 @@
 package fi.oph.kouta.integration
 
 import fi.oph.kouta.TestData
-import fi.oph.kouta.TestOids.{AmmOid, ChildOid, EvilChildOid, EvilGrandChildOid, GrandChildOid, LukioOid, OphOid, ParentOid, YoOid}
-import fi.oph.kouta.domain.oid.{KoulutusOid, OrganisaatioOid}
+import fi.oph.kouta.TestOids.{AmmOid, ChildOid, EvilChildOid, EvilGrandChildOid, GrandChildOid, HkiYoOid, LukioOid, OphOid, ParentOid, YoOid}
+import fi.oph.kouta.domain.{Ajanjakso, AlkamiskausiJaVuosi, Julkaistu, KoulutuksenAlkamiskausi}
+import fi.oph.kouta.domain.oid.{HakuOid, KoulutusOid, OrganisaatioOid, RootOrganisaatioOid, ToteutusOid}
 import fi.oph.kouta.integration.fixture.SiirtotiedostoFixture
 import fi.oph.kouta.mocks.LokalisointiServiceMock
 import org.json4s.JsonAST.{JArray, JNothing}
 import org.json4s.jackson.JsonMethods.parse
 
+import java.time.LocalDateTime
 import java.util.UUID
 
 class SiirtotiedostoSpec extends KoutaIntegrationSpec with SiirtotiedostoFixture with LokalisointiServiceMock {
@@ -29,6 +31,16 @@ class SiirtotiedostoSpec extends KoutaIntegrationSpec with SiirtotiedostoFixture
 
   override def beforeAll(): Unit = {
     super.beforeAll()
+    // Korkeakouluhaun kohdejoukko (YOS-testi) lisätään ennen ensimmäistä hakua, koska koodistovastaus cachetetaan
+    mockKoodistoResponse(
+      "haunkohdejoukko",
+      Seq(
+        ("haunkohdejoukko_17", 1, None),
+        ("haunkohdejoukko_15", 1, None),
+        ("haunkohdejoukko_05", 3, None),
+        ("haunkohdejoukko_12", 1, None)
+      )
+    )
     mockLokalisointiResponse("yleiset.opintopistetta")
     mockLokalisointiResponse("toteutuslomake.lukionYleislinjaNimiOsa")
 
@@ -205,5 +217,75 @@ class SiirtotiedostoSpec extends KoutaIntegrationSpec with SiirtotiedostoFixture
 
   "Save entities with illegal timerange" should "return error" in {
     doGet("koulutukset", dayBefore, twoDaysBefore, 400)
+  }
+
+  // Ajetaan viimeisenä, koska luo uusia koulutuksia, toteutuksia, hakuja ja hakukohteita, jotka muuten
+  // sotkisivat edellisten testien sisältötarkistukset.
+  "Save hakukohteet with YOS" should "mark hakukohde kuuluuYosinPiiriin like the hakukohde API does" in {
+    val yosKoulutusKoodiUri = "koulutus_201001"
+    mockAlakooditResponse(
+      yosKoulutusKoodiUri,
+      Seq(
+        ("kansallinenkoulutusluokitus2016koulutusastetaso1", "kansallinenkoulutusluokitus2016koulutusastetaso1_7", 1, None),
+        ("kansallinenkoulutusluokitus2016koulutusastetaso2", "kansallinenkoulutusluokitus2016koulutusastetaso2_72", 1, None)
+      ),
+      Some(1)
+    )
+    mockGet(
+      getMockPath("organisaatio-service.organisaatio.with.oid", Some(HkiYoOid.s)),
+      Map.empty,
+      s"""{"oid": "${HkiYoOid.s}", "parentOidPath": "|${RootOrganisaatioOid.s}|", "nimi": {"fi": "Helsingin yliopisto"}, "status": "AKTIIVINEN"}"""
+    )
+    val startTime = Some(LocalDateTime.now.minusSeconds(1))
+    val yosKoulutusOid =
+      put(yoKoulutus.copy(koulutuksetKoodiUri = Seq(s"$yosKoulutusKoodiUri#1")), ophSession)
+    val yosToteutusOid =
+      put(TestData.JulkaistuYoToteutus.copy(koulutusOid = KoulutusOid(yosKoulutusOid)), ophSession)
+    val yosHakuOid = put(
+      haku.copy(
+        kohdejoukkoKoodiUri = Some("haunkohdejoukko_12#1"),
+        hakuajat = List(
+          Ajanjakso(LocalDateTime.parse("2027-01-07T08:00:00"), Some(LocalDateTime.parse("2027-01-21T15:00:00")))
+        )
+      ),
+      ophSession
+    )
+    val yosValintaperusteId = put(TestData.YoValintaperuste, ophSession)
+    val yosHakukohdeOid = put(
+      withValintaperusteenValintakokeet(
+        hakukohde.copy(
+          toteutusOid = ToteutusOid(yosToteutusOid),
+          hakuOid = HakuOid(yosHakuOid),
+          valintaperusteId = Some(yosValintaperusteId),
+          jarjestyspaikkaOid = Some(HkiYoOid),
+          tila = Julkaistu,
+          metadata = hakukohde.metadata.map(
+            _.copy(koulutuksenAlkamiskausi =
+              Some(
+                KoulutuksenAlkamiskausi(
+                  alkamiskausityyppi = Some(AlkamiskausiJaVuosi),
+                  koulutuksenAlkamiskausiKoodiUri = Some("kausi_k#1"),
+                  koulutuksenAlkamisvuosi = Some("2027")
+                )
+              )
+            )
+          )
+        )
+      ),
+      ophSession
+    )
+
+    clearSiirtotiedostoContents()
+    doGet("hakukohteet", startTime, dayAfter, 200)
+    val raporttiItem = parse(lastSiirtotiedostoContent())
+      .asInstanceOf[JArray]
+      .arr
+      .find(item => (item \ "oid").extract[String] == yosHakukohdeOid)
+      .get
+    get(s"$HakukohdePath/$yosHakukohdeOid", headers = Seq(sessionHeader(ophSession))) {
+      status should equal(200)
+      (parse(body) \ "_enrichedData" \ "kuuluuYosinPiiriin").extract[Boolean] should equal(true)
+    }
+    (raporttiItem \ "enrichedData" \ "kuuluuYosinPiiriin").extract[Boolean] should equal(true)
   }
 }
