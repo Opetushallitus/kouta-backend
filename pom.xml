@@ -30,7 +30,7 @@
         <auditlogger.version>9.2.7-SNAPSHOT</auditlogger.version>
         <elastic4s.version>8.11.5</elastic4s.version>
         <json4s.version>4.0.7</json4s.version>
-        <jackson.version>2.22.0</jackson.version>
+        <jackson.version>2.22.4</jackson.version>
         <jackson.annotations.version>2.22</jackson.annotations.version>
         <log4j.version>2.26.0</log4j.version>
 
@@ -289,8 +289,51 @@
             </dependency>
 
             <!-- Tietoturvapäivitykset -->
+            <dependency>
+                <!-- opiskelijavalinnat-utils:java-cas:2.3.0-SNAPSHOT käyttää versiota 3.0.12
+                  (CVE-2026-107282, CVE-2026-107231, CVE-2026-107227, CVE-2026-107230) -->
+                <groupId>org.asynchttpclient</groupId>
+                <artifactId>async-http-client</artifactId>
+                <version>3.0.15</version>
+            </dependency>
+            <dependency>
+                <!-- org.flywaydb:flyway-core:12.11.0 käyttää versiota 3.1.4
+                  (CVE-2026-89407, CVE-2026-89425) -->
+                <groupId>tools.jackson.core</groupId>
+                <artifactId>jackson-core</artifactId>
+                <version>3.1.9</version>
+            </dependency>
+            <dependency>
+                <!-- org.flywaydb:flyway-core:12.11.0 käyttää versiota 3.1.4
+                  (CVE-2026-68497, CVE-2026-91776, CVE-2026-91777) -->
+                <groupId>tools.jackson.core</groupId>
+                <artifactId>jackson-databind</artifactId>
+                <version>3.1.9</version>
+            </dependency>
+            <dependency>
+                <!-- io.circe:circe-jawn_2.12:0.14.15 käyttää versiota 1.6.0
+                  (CVE-2026-59990, CVE-2026-61814) -->
+                <groupId>org.typelevel</groupId>
+                <artifactId>jawn-parser_2.12</artifactId>
+                <version>1.7.0</version>
+            </dependency>
+            <dependency>
+                <!-- org.apache.httpcomponents.client5:httpclient5:5.6.1 käyttää versiota 5.4
+                  (CVE-2026-54428). Pidetään samassa versiossa httpcore5:n kanssa. -->
+                <groupId>org.apache.httpcomponents.core5</groupId>
+                <artifactId>httpcore5-h2</artifactId>
+                <version>5.4.4</version>
+            </dependency>
 
             <!-- Muut korjaukset -->
+
+            <dependency>
+                <!-- com.google.guava:guava:33.7.2-jre
+                  vs com.github.kagkarlsson:db-scheduler:16.12.0 -->
+                <groupId>org.jspecify</groupId>
+                <artifactId>jspecify</artifactId>
+                <version>1.0.1</version>
+            </dependency>
 
             <dependency>
                 <!-- elastic4s käyttää tämän moduulin versiota 2.14.3, joka ei ole yhteensopiva uudemman Jackson 2.22.0:n kanssa. -->
@@ -340,7 +383,7 @@
                 <!-- com.hubspot.jinjava:jinjava:2.8.3 käyttää useita versioita -->
                 <groupId>com.google.guava</groupId>
                 <artifactId>guava</artifactId>
-                <version>33.6.0-jre</version>
+                <version>33.7.2-jre</version>
             </dependency>
             <dependency>
                 <!-- com.hubspot.jinjava:jinjava:2.8.3 käyttää useita versioita -->
@@ -410,7 +453,7 @@
                 <!-- software.amazon.awssdk:s3:2.46.10 riippuvuudet käyttää kahta versiota -->
                 <groupId>org.apache.httpcomponents.core5</groupId>
                 <artifactId>httpcore5</artifactId>
-                <version>5.4.3</version>
+                <version>5.4.4</version>
             </dependency>
             <dependency>
                 <groupId>org.eclipse.jetty</groupId>
