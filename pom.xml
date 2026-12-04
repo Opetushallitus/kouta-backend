@@ -36,12 +36,12 @@
 
         <!-- Http related properties -->
         <scalatra.version>3.1.2</scalatra.version>
-        <netty.version>4.2.18.Final</netty.version>
+        <netty.version>4.2.21.Final</netty.version>
 
         <!-- Database related properties -->
         <flyway.version>12.11.0</flyway.version>
         <slick.version>3.5.2</slick.version>
-        <jdbc.version>42.7.12</jdbc.version>
+        <jdbc.version>42.7.15</jdbc.version>
         <aws-advanced-jdbc-wrapper.version>4.1.0</aws-advanced-jdbc-wrapper.version>
 
         <!-- Test properties -->
