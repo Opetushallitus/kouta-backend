@@ -11,7 +11,7 @@ import fi.oph.kouta.validation.ExternalQueryResults.{ExternalQueryResult, itemFo
 import org.apache.commons.validator.routines.{EmailValidator, UrlValidator}
 
 import java.time.temporal.ChronoUnit
-import java.time.{LocalDate, LocalDateTime}
+import java.time.LocalDateTime
 import java.util.UUID
 import java.util.regex.Pattern
 
@@ -464,7 +464,6 @@ object Validations {
     ErrorMessage(msg = s"${ajanjakso.alkaa} - ${ajanjakso.paattyy} on virheellinen", id = "invalidAjanjaksoMsg")
   def pastDateMsg(date: LocalDateTime): ErrorMessage =
     ErrorMessage(msg = s"$date on menneisyydessä", id = "pastDateMsg")
-  def pastDateMsg(date: String): ErrorMessage = ErrorMessage(msg = s"$date on menneisyydessä", id = "pastDateMsg")
   def minmaxMsg(minValue: Any, maxValue: Any): ErrorMessage =
     ErrorMessage(msg = s"$minValue on suurempi kuin $maxValue", id = "minmaxMsg")
   def notYetJulkaistu(field: String, id: Any): ErrorMessage =
@@ -719,9 +718,6 @@ object Validations {
       path: String
   ): IsValid =
     if (other.isEmpty && value.nonEmpty) error(path, notEmptyAlthoughOtherEmptyMsg(otherField)) else NoErrors
-  def assertAlkamisvuosiInFuture(alkamisvuosi: String, path: String): IsValid =
-    assertTrue(LocalDate.now().getYear <= Integer.parseInt(alkamisvuosi), path, pastDateMsg(alkamisvuosi))
-
   def assertValidUrl(url: String, path: String): IsValid = assertTrue(urlValidator.isValid(url), path, invalidUrl(url))
   def assertValidEmail(email: String, path: String): IsValid =
     assertTrue(emailValidator.isValid(email), path, invalidEmail(email))
