@@ -47,13 +47,15 @@ class SiirtotiedostoService(
       startTime: Option[LocalDateTime],
       endTime: Option[LocalDateTime]
   ): SiirtotiedostoOperationResults = {
+    val executionStartedAtEpochMillis = System.currentTimeMillis()
     saveEntitiesToSiirtotiedostot[KoulutusRaporttiItem](
       "koulutus",
       startTime,
       endTime,
       operationId,
       siirtotiedostoDAO.listKoulutukset,
-      enrichKoulutukset
+      enrichKoulutukset,
+      executionStartedAtEpochMillis = executionStartedAtEpochMillis
     )
   }
 
@@ -70,13 +72,15 @@ class SiirtotiedostoService(
       startTime: Option[LocalDateTime],
       endTime: Option[LocalDateTime]
   ): SiirtotiedostoOperationResults = {
+    val executionStartedAtEpochMillis = System.currentTimeMillis()
     saveEntitiesToSiirtotiedostot[ToteutusRaporttiItem](
       "toteutus",
       startTime,
       endTime,
       operationId,
       siirtotiedostoDAO.listToteutukset,
-      enrichToteutukset
+      enrichToteutukset,
+      executionStartedAtEpochMillis = executionStartedAtEpochMillis
     )
   }
 
@@ -117,13 +121,15 @@ class SiirtotiedostoService(
       startTime: Option[LocalDateTime],
       endTime: Option[LocalDateTime]
   ): SiirtotiedostoOperationResults = {
+    val executionStartedAtEpochMillis = System.currentTimeMillis()
     saveEntitiesToSiirtotiedostot[HakukohdeRaporttiItem](
       "hakukohde",
       startTime,
       endTime,
       operationId,
       siirtotiedostoDAO.listHakukohteet,
-      enrichHakukohteet
+      enrichHakukohteet,
+      executionStartedAtEpochMillis = executionStartedAtEpochMillis
     )
   }
 
@@ -183,13 +189,15 @@ class SiirtotiedostoService(
       startTime: Option[LocalDateTime],
       endTime: Option[LocalDateTime]
   ): SiirtotiedostoOperationResults = {
+    val executionStartedAtEpochMillis = System.currentTimeMillis()
     saveEntitiesToSiirtotiedostot[HakuRaporttiItem](
       "haku",
       startTime,
       endTime,
       operationId,
       siirtotiedostoDAO.listHaut,
-      enrichHaut
+      enrichHaut,
+      executionStartedAtEpochMillis = executionStartedAtEpochMillis
     )
   }
 
@@ -202,13 +210,15 @@ class SiirtotiedostoService(
       startTime: Option[LocalDateTime],
       endTime: Option[LocalDateTime]
   ): SiirtotiedostoOperationResults = {
+    val executionStartedAtEpochMillis = System.currentTimeMillis()
     saveEntitiesToSiirtotiedostot[ValintaperusteRaporttiItem](
       "valintaperuste",
       startTime,
       endTime,
       operationId,
       siirtotiedostoDAO.listValintaperusteet,
-      enrichValintaperusteet
+      enrichValintaperusteet,
+      executionStartedAtEpochMillis = executionStartedAtEpochMillis
     )
   }
 
@@ -224,13 +234,15 @@ class SiirtotiedostoService(
       startTime: Option[LocalDateTime],
       endTime: Option[LocalDateTime]
   ): SiirtotiedostoOperationResults = {
+    val executionStartedAtEpochMillis = System.currentTimeMillis()
     saveEntitiesToSiirtotiedostot[SorakuvausRaporttiItem](
       "sorakuvaus",
       startTime,
       endTime,
       operationId,
       siirtotiedostoDAO.listSorakuvaukset,
-      enrichSorakuvaukset
+      enrichSorakuvaukset,
+      executionStartedAtEpochMillis = executionStartedAtEpochMillis
     )
   }
 
@@ -244,6 +256,7 @@ class SiirtotiedostoService(
       startTime: Option[LocalDateTime],
       endTime: Option[LocalDateTime]
   ): SiirtotiedostoOperationResults = {
+    val executionStartedAtEpochMillis = System.currentTimeMillis()
     var olSize, osaSize: Int        = 0
     val keyList: ListBuffer[String] = ListBuffer()
     var queriedTypes                = Seq(Oppilaitos, OppilaitoksenOsa)
@@ -265,7 +278,8 @@ class SiirtotiedostoService(
         "oppilaitoksetjaosat",
         enriched,
         operationId,
-        operationSubId
+        operationSubId,
+        executionStartedAtEpochMillis
       )
       oppilaitoksetAndOsat = queryOppilaitoksetAndOrOsatUpToMaxLimit(queriedTypes, startTime, endTime, olSize, osaSize)
     }
@@ -301,35 +315,41 @@ class SiirtotiedostoService(
       startTime: Option[LocalDateTime],
       endTime: Option[LocalDateTime]
   ): SiirtotiedostoOperationResults = {
+    val executionStartedAtEpochMillis = System.currentTimeMillis()
     saveEntitiesToSiirtotiedostot[PistetietoRaporttiItem](
       "pistehistoria",
       startTime,
       endTime,
       operationId,
       siirtotiedostoDAO.listPistehistoria,
-      { (pistetietoItems: Seq[PistetietoRaporttiItem]) => pistetietoItems }
+      { (pistetietoItems: Seq[PistetietoRaporttiItem]) => pistetietoItems },
+      executionStartedAtEpochMillis = executionStartedAtEpochMillis
     )
   }
 
   def saveAmmattinimikkeet(operationId: UUID): SiirtotiedostoOperationResults = {
+    val executionStartedAtEpochMillis = System.currentTimeMillis()
     saveEntitiesToSiirtotiedostot[keyword.Keyword](
       "ammattinimike",
       None,
       None,
       operationId,
       siirtotiedostoDAO.listAmmattinimikkeet,
-      { (ammattinimikkeet: Seq[keyword.Keyword]) => ammattinimikkeet }
+      { (ammattinimikkeet: Seq[keyword.Keyword]) => ammattinimikkeet },
+      executionStartedAtEpochMillis = executionStartedAtEpochMillis
     )
   }
 
   def saveAsiasanat(operationId: UUID): SiirtotiedostoOperationResults = {
+    val executionStartedAtEpochMillis = System.currentTimeMillis()
     saveEntitiesToSiirtotiedostot[keyword.Keyword](
       "asiasana",
       None,
       None,
       operationId,
       siirtotiedostoDAO.listAsiasanat,
-      { (asiasanat: Seq[keyword.Keyword]) => asiasanat }
+      { (asiasanat: Seq[keyword.Keyword]) => asiasanat },
+      executionStartedAtEpochMillis = executionStartedAtEpochMillis
     )
   }
 
@@ -339,7 +359,8 @@ class SiirtotiedostoService(
       endTime: Option[LocalDateTime],
       operationId: UUID,
       queryFunc: (Option[LocalDateTime], Option[LocalDateTime], Int, Int) => Seq[T],
-      enrichFunc: Seq[T] => Seq[T]
+      enrichFunc: Seq[T] => Seq[T],
+      executionStartedAtEpochMillis: Long
   ): SiirtotiedostoOperationResults = {
     var offsetCounter: Int          = 0;
     var raporttiItems               = queryFunc(startTime, endTime, maxNumberOfItemsInFile, offsetCounter)
@@ -349,7 +370,13 @@ class SiirtotiedostoService(
       offsetCounter += raporttiItems.size
       val enriched = enrichFunc(raporttiItems)
       operationSubId += 1
-      keyList += siirtotiedostoPalveluClient.saveSiirtotiedosto(entity, enriched, operationId, operationSubId)
+      keyList += siirtotiedostoPalveluClient.saveSiirtotiedosto(
+        entity,
+        enriched,
+        operationId,
+        operationSubId,
+        executionStartedAtEpochMillis
+      )
       raporttiItems = queryFunc(startTime, endTime, maxNumberOfItemsInFile, offsetCounter)
     }
     SiirtotiedostoOperationResults(keyList.toSeq, offsetCounter, true)
