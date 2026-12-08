@@ -3,7 +3,6 @@ package fi.oph.kouta.mocks
 import fi.oph.kouta.client.SiirtotiedostoPalveluClient
 import org.json4s.jackson.Serialization.write
 
-import java.time.{Instant, LocalDateTime, ZonedDateTime}
 import java.util.UUID
 import scala.collection.mutable.ListBuffer
 
@@ -14,7 +13,8 @@ class MockSiirtotiedostoPalveluClient extends SiirtotiedostoPalveluClient {
       contentType: String,
       content: Seq[T],
       operationId: UUID,
-      operationSubId: Int
+      operationSubId: Int,
+      executionStartedAtEpochMillis: Long
   ): String = {
     contentBuffer += write(content)
     s"$contentType, yhteensä ${content.size} kpl tallennettu S3 buckettiin avaimella kouta/kouta_entiteetit-12345.json"
