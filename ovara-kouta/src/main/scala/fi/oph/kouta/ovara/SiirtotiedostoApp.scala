@@ -12,6 +12,7 @@ import fi.oph.kouta.repository.SimpleDatabaseAccessor
 import fi.oph.kouta.service.SiirtotiedostoRaportointiService
 import fi.oph.kouta.util.KoutaJsonFormats
 import org.json4s.jackson.Serialization.writePretty
+import org.slf4j.{Logger, MDC}
 
 import java.time.LocalDateTime
 import java.util.UUID
@@ -19,7 +20,31 @@ import scala.sys.exit
 import scala.util.{Failure, Success, Try}
 
 object SiirtotiedostoApp extends Logging with KoutaJsonFormats {
+
+  /** Lokituskontekstin (MDC) avain, jonka arvo kirjoitetaan JSON-lokirivin juuritason kenttään. */
+  val LogMetricsOperationKey = "logMetricsOperation"
+
+  /** Onnistuneen ajon valmistumisrivin logMetricsOperation-kentän arvo. Cloud-basen ovara-metrics-stack valvoo
+    * eräajon valmistumista tämän perusteella.
+    */
+  val LogMetricsOperation = "OVARASIIRTOTIEDOSTOT"
+
   def main(args: Array[String]): Unit = {
+    val exitCode =
+      try {
+        run()
+        0
+      } catch {
+        // Myös konfiguraation luvun ja tietokantayhteyden virheet lokitetaan JSON-muodossa, jotta virhehälytys
+        // tunnistaa ne.
+        case t: Throwable =>
+          logger.error(s"Siirtotiedosto operation failed unexpectedly: $t", t)
+          1
+      }
+    exit(exitCode)
+  }
+
+  private def run(): Unit = {
     KoutaConfigurationFactory.init()
     val opId = UUID.randomUUID();
     val latestSiirtotiedostoData = SiirtotiedostoRaportointiService.findLatestSiirtotiedostoData()
@@ -58,8 +83,20 @@ object SiirtotiedostoApp extends Logging with KoutaJsonFormats {
         data
     }
     SiirtotiedostoRaportointiService.saveSiirtotiedostoData(updatedSiirtotiedostoData)
+    if (updatedSiirtotiedostoData.success.contains(true)) {
+      logOperationCompleted(logger)
+    }
     SimpleDatabaseAccessor.destroy()
-    exit
+  }
+
+  /** Lokittaa valmistumismerkinnän CloudWatchin lokimetriikkaa varten. Operaation nimi kirjoitetaan viestin lisäksi
+    * juuritason kenttään logMetricsOperation, jota metriikkasuodatin käyttää.
+    */
+  private[ovara] def logOperationCompleted(log: Logger): Unit = {
+    val previous = MDC.get(LogMetricsOperationKey)
+    MDC.put(LogMetricsOperationKey, LogMetricsOperation)
+    try log.info(s"Operaatio $LogMetricsOperation valmis")
+    finally if (previous == null) MDC.remove(LogMetricsOperationKey) else MDC.put(LogMetricsOperationKey, previous)
   }
 
   private def siirtotiedostoData(opId: UUID, windowStart: Option[String], currentDatetime: LocalDateTime) =
