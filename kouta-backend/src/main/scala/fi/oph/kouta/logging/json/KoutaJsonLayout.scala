@@ -14,8 +14,8 @@ import scala.annotation.tailrec
 import scala.collection.JavaConverters._
 import scala.collection.mutable.ArrayBuffer
 
-/** Log4j2-layout, joka muotoilee lokitapahtuman yhdeksi JSON-riviksi. Käytössä ovara-eräajon (ovara-kouta)
-  * lokissa, joka päätyy CloudWatchiin.
+/** Log4j2-layout, joka muotoilee lokitapahtuman yhdeksi JSON-riviksi. Käytössä kouta-backendin ja ovara-eräajon
+  * (ovara-kouta) sovelluslokeissa, jotka päätyvät CloudWatchiin.
   *
   * Kentät ovat samat kuin suorituspalvelun, atarun ja hakukohderyhmäpalvelun JSON-lokeissa: time, level, logger,
   * message, lokituskonteksti (MDC) juuritason kenttinä sekä virheen stack_trace rivitaulukkona. Lisäksi kirjoitetaan
