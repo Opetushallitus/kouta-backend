@@ -4,7 +4,7 @@ name: Kouta-backend
 # to deploy under version <base-version>-<TICKET>-SNAPSHOT.
 # MUST be empty before merging to main.
 env:
-  DEV_BRANCH_DEPLOY: 'OY-5952'
+  DEV_BRANCH_DEPLOY: ''
 
 on:
   workflow_dispatch:
