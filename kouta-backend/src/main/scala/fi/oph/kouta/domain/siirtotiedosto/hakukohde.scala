@@ -1,6 +1,6 @@
 package fi.oph.kouta.domain.siirtotiedosto
 
-import fi.oph.kouta.domain.{Ajanjakso, Aloituspaikat, HakukohdeEnrichedData, Hakulomaketyyppi, Julkaisutila, Kieli, Kielistetty, KoulutuksenAlkamiskausi, LiitteenToimitustapa, Modified, Osoite, PaateltyAlkamisajankohta, PaateltyAlkamiskausi, Tallennettu, ValintakokeenLisatilaisuudet}
+import fi.oph.kouta.domain.{Ajanjakso, Aloituspaikat, HakukohdeEnrichedData, Hakulomaketyyppi, Julkaisutila, Kieli, Kielistetty, KoulutuksenAlkamiskausi, LiitteenToimitustapa, Modified, Osoite, PaateltyAlkamisajankohta, PaateltyAlkamiskausi, Tallennettu, ValintakokeenLisatilaisuudet, YhdenPaikanSaanto}
 import fi.oph.kouta.domain.oid.{HakuOid, HakukohdeOid, OrganisaatioOid, ToteutusOid, UserOid}
 
 import java.time.LocalDateTime
@@ -12,7 +12,8 @@ case class HakukohdeEnrichedDataRaporttiItem(
     paateltyAlkamiskausi: Option[PaateltyAlkamiskausi] = None,
     paateltyAlkamisajankohta: Option[PaateltyAlkamisajankohta] = None,
     johtaaTutkintoon: Option[Boolean] = None,
-    kuuluuYosinPiiriin: Boolean = false
+    kuuluuYosinPiiriin: Boolean = false,
+    yhdenPaikanSaanto: Option[YhdenPaikanSaanto] = None
 ) {
   def this(e: HakukohdeEnrichedData) = this(
     e.esitysnimi,
@@ -20,7 +21,8 @@ case class HakukohdeEnrichedDataRaporttiItem(
     e.paateltyAlkamiskausi,
     e.paateltyAlkamisajankohta,
     e.johtaaTutkintoon,
-    e.kuuluuYosinPiiriin
+    e.kuuluuYosinPiiriin,
+    e.yhdenPaikanSaanto
   )
 }
 

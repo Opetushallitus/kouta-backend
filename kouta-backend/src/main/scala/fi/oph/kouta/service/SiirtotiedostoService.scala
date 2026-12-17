@@ -156,7 +156,10 @@ class SiirtotiedostoService(
             paateltyAlkamisajankohta = HakukohdeServiceUtil
               .paatteleAlkamisajankohta(Some(hri.oid.s), hakukohteenAlkamiskausi, hakuItem, toteutusItem),
             johtaaTutkintoon = johtaaTutkintoon,
-            kuuluuYosinPiiriin = kuuluuYosinPiiriin
+            kuuluuYosinPiiriin = kuuluuYosinPiiriin,
+            yhdenPaikanSaanto = Some(
+              HakukohdeServiceUtil.paatteleYhdenPaikanSaanto(hri.tila, hakuItem, koulutusItem, paateltyAlkamiskausi)
+            )
           )
         )
       )
