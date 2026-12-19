@@ -19,7 +19,8 @@ class SiirtotiedostoPalveluClient extends KoutaJsonFormats {
       contentType: String,
       content: Seq[T],
       operationId: UUID,
-      operationSubId: Int
+      operationSubId: Int,
+      executionStartedAtEpochMillis: Long
   ): String = {
     siirtotiedostoPalvelu
       .saveSiirtotiedosto(
@@ -29,7 +30,8 @@ class SiirtotiedostoPalveluClient extends KoutaJsonFormats {
         operationId.toString,
         operationSubId,
         new ByteArrayInputStream(writePretty(content).getBytes()),
-        saveRetryCount
+        saveRetryCount,
+        executionStartedAtEpochMillis
       )
       .key
   }
