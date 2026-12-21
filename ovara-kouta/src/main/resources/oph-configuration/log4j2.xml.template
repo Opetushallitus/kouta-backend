@@ -1,13 +1,16 @@
 <?xml version="1.0" ?>
-<Configuration name="Log4j1">
+<!-- packages: KoutaJsonLayout (fi.oph.kouta.logging.json) löytyy pakettiskannauksella. -->
+<Configuration name="Log4j1" packages="fi.oph.kouta.logging.json">
     <Appenders>
 {# raw-endraw -välillä template engine ei tee mitään! #}
 {% raw %}
         <Console name="AUDIT" target="SYSTEM_OUT">
             <PatternLayout pattern="%m%n"/>
         </Console>
+        <!-- Sovellusloki kirjoitetaan JSON-muodossa, yksi olio per rivi. Cloud-basen ovara-metrics-stackin
+             metriikkasuodattimet käyttävät kenttiä level ja logMetricsOperation. -->
         <Console name="Console" target="SYSTEM_OUT">
-            <PatternLayout pattern="%d{yyyy-MM-dd'T'HH:mm:ss.SSSX} %-5p {%X{user}} [%t] %-5p %c: %m%n"/>
+            <KoutaJsonLayout/>
         </Console>
 {% endraw %}
     </Appenders>
