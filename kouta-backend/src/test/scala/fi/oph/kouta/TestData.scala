@@ -2001,8 +2001,8 @@ object TestData {
     List(ValintakokeenLisatilaisuudet1.copy(id = id, tilaisuudet = inPastValintakoeTilaisuudet))
   val inPastKoulutuksenAlkamiskausi = KoulutuksenAlkamiskausi(
     alkamiskausityyppi = Some(TarkkaAlkamisajankohta),
-    koulutuksenAlkamispaivamaara = Some(inFuture(1000)),
-    koulutuksenPaattymispaivamaara = Some(inFuture(2000)),
+    koulutuksenAlkamispaivamaara = Some(inPast(1000)),
+    koulutuksenPaattymispaivamaara = Some(inPast(500)),
     koulutuksenAlkamisvuosi = Some("2020")
   )
 }
