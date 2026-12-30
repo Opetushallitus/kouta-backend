@@ -11,7 +11,7 @@ on:
   # also run after merging; pull_request and merge_group cover pre-merge CI.
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [master]
     paths-ignore:
       - "**.md"
   pull_request:
