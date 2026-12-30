@@ -7,8 +7,11 @@ env:
   DEV_BRANCH_DEPLOY: ""
 
 on:
+  # Change main to the repository's default branch. Keep push if CI should
+  # also run after merging; pull_request and merge_group cover pre-merge CI.
   workflow_dispatch:
   push:
+    branches: [main]
     paths-ignore:
       - "**.md"
   pull_request:
