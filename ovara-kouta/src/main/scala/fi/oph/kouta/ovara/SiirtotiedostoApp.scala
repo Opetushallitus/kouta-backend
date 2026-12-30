@@ -13,7 +13,7 @@ import fi.oph.kouta.service.SiirtotiedostoRaportointiService
 import fi.oph.kouta.util.KoutaJsonFormats
 import org.json4s.jackson.Serialization.writePretty
 
-import java.time.LocalDateTime
+import java.time.{Instant, LocalDateTime, ZoneId}
 import java.util.UUID
 import scala.sys.exit
 import scala.util.{Failure, Success, Try}
@@ -23,7 +23,8 @@ object SiirtotiedostoApp extends Logging with KoutaJsonFormats {
     KoutaConfigurationFactory.init()
     val opId = UUID.randomUUID();
     val latestSiirtotiedostoData = SiirtotiedostoRaportointiService.findLatestSiirtotiedostoData()
-    val currentDatetime          = LocalDateTime.now()
+    val executionStartedAt        = Instant.now()
+    val currentDatetime          = LocalDateTime.ofInstant(executionStartedAt, ZoneId.systemDefault())
     logger.info("Launching siirtotiedosto operation {}", opId)
 
     val newSiirtotiedostoData = latestSiirtotiedostoData match {
@@ -36,7 +37,8 @@ object SiirtotiedostoApp extends Logging with KoutaJsonFormats {
     val siirtotiedostoOpResults = createSiirtotiedostot(
       newSiirtotiedostoData.id,
       newSiirtotiedostoData.windowStartAsLocalDate(),
-      Some(currentDatetime)
+      Some(currentDatetime),
+      executionStartedAt.toEpochMilli
     )
     val updatedSiirtotiedostoData = siirtotiedostoOpResults match {
       case Right(siirtotiedostoInfo: SiirtotiedostoInfo) =>
@@ -77,26 +79,43 @@ object SiirtotiedostoApp extends Logging with KoutaJsonFormats {
   private def createSiirtotiedostot(
       operationId: UUID,
       windowStart: Option[LocalDateTime],
-      windowEnd: Option[LocalDateTime]
+      windowEnd: Option[LocalDateTime],
+      executionStartedAtEpochMillis: Long
   ): Either[String, SiirtotiedostoInfo] = {
     var koulutukset, toteutukset, hakukohteet, haut, valintaperusteet, sorakuvaukset, oppilaitoksetJaOsat,
         pistetiedot: Option[Int] = None
     Try[SiirtotiedostoCounts] {
-      val koulutusResult = SiirtotiedostoRaportointiService.saveKoulutukset(operationId, windowStart, windowEnd)
+      val koulutusResult = SiirtotiedostoRaportointiService.saveKoulutukset(
+        operationId, windowStart, windowEnd, executionStartedAtEpochMillis
+      )
       koulutukset = Some(koulutusResult.count)
-      val toteutusResult = SiirtotiedostoRaportointiService.saveToteutukset(operationId, windowStart, windowEnd)
+      val toteutusResult = SiirtotiedostoRaportointiService.saveToteutukset(
+        operationId, windowStart, windowEnd, executionStartedAtEpochMillis
+      )
       toteutukset = Some(toteutusResult.count)
-      val hakukohdeResult = SiirtotiedostoRaportointiService.saveHakukohteet(operationId, windowStart, windowEnd)
+      val hakukohdeResult = SiirtotiedostoRaportointiService.saveHakukohteet(
+        operationId, windowStart, windowEnd, executionStartedAtEpochMillis
+      )
       hakukohteet = Some(hakukohdeResult.count)
-      val hakuResult = SiirtotiedostoRaportointiService.saveHaut(operationId, windowStart, windowEnd)
+      val hakuResult = SiirtotiedostoRaportointiService.saveHaut(
+        operationId, windowStart, windowEnd, executionStartedAtEpochMillis
+      )
       haut = Some(hakuResult.count)
-      val valintaperusteResult = SiirtotiedostoRaportointiService.saveValintaperusteet(operationId, windowStart, windowEnd)
+      val valintaperusteResult = SiirtotiedostoRaportointiService.saveValintaperusteet(
+        operationId, windowStart, windowEnd, executionStartedAtEpochMillis
+      )
       valintaperusteet = Some(valintaperusteResult.count)
-      val sorakuvausResult = SiirtotiedostoRaportointiService.saveSorakuvaukset(operationId, windowStart, windowEnd)
+      val sorakuvausResult = SiirtotiedostoRaportointiService.saveSorakuvaukset(
+        operationId, windowStart, windowEnd, executionStartedAtEpochMillis
+      )
       sorakuvaukset = Some(sorakuvausResult.count)
-      val oppilaitosJaOsaResult = SiirtotiedostoRaportointiService.saveOppilaitoksetJaOsat(operationId, windowStart, windowEnd)
+      val oppilaitosJaOsaResult = SiirtotiedostoRaportointiService.saveOppilaitoksetJaOsat(
+        operationId, windowStart, windowEnd, executionStartedAtEpochMillis
+      )
       oppilaitoksetJaOsat = Some(oppilaitosJaOsaResult.count)
-      val pistehistoriaResult = SiirtotiedostoRaportointiService.savePistehistoria(operationId, windowStart, windowEnd)
+      val pistehistoriaResult = SiirtotiedostoRaportointiService.savePistehistoria(
+        operationId, windowStart, windowEnd, executionStartedAtEpochMillis
+      )
       pistetiedot = Some(pistehistoriaResult.count)
       SiirtotiedostoCounts(
         koulutukset,

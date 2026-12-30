@@ -23,7 +23,7 @@ class SiirtotiedostoPalveluClient extends KoutaJsonFormats {
       executionStartedAtEpochMillis: Long
   ): String = {
     siirtotiedostoPalvelu
-      .saveSiirtotiedosto(
+      .saveUniqueSiirtotiedosto(
         "kouta",
         contentType,
         "",
