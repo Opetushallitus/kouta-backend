@@ -114,6 +114,21 @@ class SiirtotiedostoSpec extends KoutaIntegrationSpec with SiirtotiedostoFixture
     nbrOfContentItems() should equal(2)
   }
 
+  it should "use the same execution start for all files in one operation" in {
+    clearSiirtotiedostoContents()
+    val beforeRequest = System.currentTimeMillis()
+    doGet("koulutukset", dayBefore, dayAfter, 200)
+    val afterRequest = System.currentTimeMillis()
+
+    val saveCalls = siirtotiedostoPalveluClient.saveCalls.toSeq
+    saveCalls.size should equal(2)
+    saveCalls.map(_.operationId).distinct.size should equal(1)
+    saveCalls.map(_.operationSubId) should equal(Seq(1, 2))
+    saveCalls.map(_.executionStartedAtEpochMillis).distinct.size should equal(1)
+    saveCalls.head.executionStartedAtEpochMillis should be >= beforeRequest
+    saveCalls.head.executionStartedAtEpochMillis should be <= afterRequest
+  }
+
   it should "save koulutuksen tarjoajat as organisaatio oids and koulutuksetKoodiUri as koodiUris" in {
     doGet("koulutukset", dayBefore, dayAfter, 200)
     val items = parse(lastSiirtotiedostoContent()).asInstanceOf[JArray].arr

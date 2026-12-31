@@ -6,7 +6,7 @@ import fi.oph.kouta.security.Role
 import fi.oph.kouta.service.SiirtotiedostoService
 import org.scalatra.{ActionResult, Forbidden, Ok}
 
-import java.time.LocalDateTime
+import java.time.{Instant, LocalDateTime, ZoneId}
 import java.util.UUID
 import scala.util.{Failure, Success, Try}
 
@@ -58,15 +58,20 @@ class SiirtotiedostoServlet(siirtotiedostoService: SiirtotiedostoService) extend
     Forbidden("error" -> "Käyttäjällä ei ole oikeutta siirtotiedostojen muodostamiseen rajapinnan kautta")
 
   private def saveWithStartAndEndIfOphPaakayttaja(
-      saveFunction: (UUID, Option[LocalDateTime], Option[LocalDateTime]) => SiirtotiedostoOperationResults
+      saveFunction: (UUID, Option[LocalDateTime], Option[LocalDateTime], Long) => SiirtotiedostoOperationResults
   ): ActionResult = {
     implicit val authenticated: Authenticated = authenticate()
 
     if (isOphPaakayttaja(authenticated)) {
+      val executionStartedAt = Instant.now()
       val (startTime, endTime) =
-        parseTimeRange(params.get("startTime"), params.get("endTime"), Some(LocalDateTime.now()))
+        parseTimeRange(
+          params.get("startTime"),
+          params.get("endTime"),
+          Some(LocalDateTime.ofInstant(executionStartedAt, ZoneId.systemDefault()))
+        )
 
-      Ok(resultMap(saveFunction(UUID.randomUUID(), startTime, endTime)))
+      Ok(resultMap(saveFunction(UUID.randomUUID(), startTime, endTime, executionStartedAt.toEpochMilli)))
     } else {
       ForbiddenResponse
     }
@@ -337,11 +342,11 @@ class SiirtotiedostoServlet(siirtotiedostoService: SiirtotiedostoService) extend
     saveWithStartAndEndIfOphPaakayttaja(siirtotiedostoService.savePistehistoria)
   }
 
-  private def saveIfOphPaakayttaja(saveFunction: UUID => SiirtotiedostoOperationResults): ActionResult = {
+  private def saveIfOphPaakayttaja(saveFunction: (UUID, Long) => SiirtotiedostoOperationResults): ActionResult = {
     implicit val authenticated: Authenticated = authenticate()
 
     if (isOphPaakayttaja(authenticated)) {
-      Ok(resultMap(saveFunction(UUID.randomUUID())))
+      Ok(resultMap(saveFunction(UUID.randomUUID(), Instant.now().toEpochMilli)))
     } else {
       ForbiddenResponse
     }
