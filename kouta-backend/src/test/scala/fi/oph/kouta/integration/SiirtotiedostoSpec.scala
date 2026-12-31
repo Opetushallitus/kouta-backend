@@ -161,7 +161,7 @@ class SiirtotiedostoSpec extends KoutaIntegrationSpec with SiirtotiedostoFixture
     verifyLatestContents(Seq(hakukohdeOid1, hakukohdeOid2, hakukohdeOid3), "oid")
   }
 
-  it should "add paateltyAlkamiskausi paateltyAlkamisajankohta johtaaTutkintoon and kuuluuYosinPiiriin" in {
+  it should "add paateltyAlkamiskausi paateltyAlkamisajankohta johtaaTutkintoon kuuluuYosinPiiriin and yhdenPaikanSaanto" in {
     doGet("hakukohteet", dayBefore, dayAfter, 200)
     val raporttiItem = parse(lastSiirtotiedostoContent())
       .asInstanceOf[JArray]
@@ -171,7 +171,15 @@ class SiirtotiedostoSpec extends KoutaIntegrationSpec with SiirtotiedostoFixture
     get(s"$HakukohdePath/$hakukohdeOid1", headers = Seq(sessionHeader(ophSession))) {
       status should equal(200)
       val apiEnrichedData = parse(body) \ "_enrichedData"
-      for (field <- Seq("paateltyAlkamiskausi", "paateltyAlkamisajankohta", "johtaaTutkintoon", "kuuluuYosinPiiriin")) {
+      for (
+        field <- Seq(
+          "paateltyAlkamiskausi",
+          "paateltyAlkamisajankohta",
+          "johtaaTutkintoon",
+          "kuuluuYosinPiiriin",
+          "yhdenPaikanSaanto"
+        )
+      ) {
         withClue(field) {
           apiEnrichedData \ field should not equal JNothing
           raporttiItem \ "enrichedData" \ field should equal(apiEnrichedData \ field)
